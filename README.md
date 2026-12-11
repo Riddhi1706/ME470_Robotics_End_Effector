@@ -169,7 +169,7 @@ void setup() {
 }
 
 void loop() {
-    // Add strain acquisition or DAC control logic from the project firmware.
+     
 }
 ```
 
@@ -196,22 +196,9 @@ When the ADC and DAC share a controller, they can use the same compatible I²C b
 
 > **High-voltage safety:** The PDu100B can generate hazardous voltages, and piezoelectric actuators may retain electrical charge after power is removed. Use suitable insulation, a rated enclosure, appropriate measurement equipment, and the manufacturer's safe discharge procedure. Do not handle exposed conductors or change wiring while energized. Respect the actuator's voltage and polarity limits.
 
-## Repository organization
 
 
-```text
-microgripper-control/
-├── README.md
-├── firmware/
-│   ├── strain_acquisition/
-│   │   └── strain_acquisition.ino
-│   └── piezo_actuation/
-│       └── piezo_actuation.ino
-├── schematics/
-│   └── control_circuit.png
-└── results/
-    └── calibration_data.csv
-```
+
 
 ## References
 
