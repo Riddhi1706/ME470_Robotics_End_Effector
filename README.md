@@ -196,9 +196,8 @@ When the ADC and DAC share a controller, they can use the same compatible I²C b
 
 > **High-voltage safety:** The PDu100B can generate hazardous voltages, and piezoelectric actuators may retain electrical charge after power is removed. Use suitable insulation, a rated enclosure, appropriate measurement equipment, and the manufacturer's safe discharge procedure. Do not handle exposed conductors or change wiring while energized. Respect the actuator's voltage and polarity limits.
 
-## Suggested repository organization
+## Repository organization
 
-The following is a suggested structure for uploading the existing firmware and supporting files. The filenames are placeholders, not a claim that these files are already present.
 
 ```text
 microgripper-control/
