@@ -4,7 +4,7 @@
 
 ## Overview
 
-This project develops an embedded sensing and actuation system for a piezoelectric robotic microgripper designed for integration with a Mecademic Meca500 robot. The electrical system uses a Seeed Studio XIAO ESP32-S3 to acquire strain measurements from a quarter-bridge Wheatstone circuit and generate voltage commands for a piezoelectric actuator (PZT).
+This project develops an embedded sensing and actuation system for a piezoelectric robotic microgripper designed for integration with a Mecademic Meca500 robot. The electrical system uses a Seeed Studio XIAO ESP32-S3 to acquire strain measurements from a quarter-bridge Wheatstone circuit and generate voltage commands for a piezoelectric actuator.
 
 The sensing circuit monitors deformation of the compliant microgripper, while the actuation circuit controls the voltage applied to the PZT. The two subsystems communicate with the microcontroller through I²C. Strain feedback provides a foundation for future closed-loop control; the development actuation firmware is open-loop and does not independently verify the applied high voltage.
 
@@ -22,8 +22,7 @@ flowchart LR
     GRIP -. Mechanical deformation .-> SG
 ```
 
-The dashed connection represents physical strain in the microgripper, not an implemented closed-loop controller.
-
+ 
 ## Hardware
 
 | Component | Specification / purpose |
@@ -61,9 +60,9 @@ The dashed connection represents physical strain in the microgripper, not an imp
 | A+ | A+ / AIN+ | Positive differential signal |
 | A− | A− / AIN− | Negative differential signal |
 
-The bridge consists of one active 350 Ω strain gauge and three nominally matched 350 Ω resistors. The strain gauge changes resistance as the compliant mechanism deforms, producing a small differential voltage between the two bridge midpoints.
+The bridge consists of one active 350 Ω strain gauge and three 350 Ω resistors. The strain gauge changes resistance as the compliant mechanism deforms, producing a small differential voltage between the two bridge midpoints.
 
-**Wiring note:** A+ and A− are separate bridge midpoints and must not be electrically shorted together. Verify continuity and the actual breakout-board terminal labels before powering the circuit. A temporary resistor substitution was made during prototyping; any resulting bridge imbalance must be accounted for before calibration.
+**Wiring note:** A+ and A− are separate bridge midpoints and must not be electrically shorted together. Verify continuity and the actual breakout-board terminal labels before powering the circuit.
 
 ### Signal processing
 
@@ -93,7 +92,7 @@ Where:
 - `Vexc` is the measured bridge excitation voltage (3.3 V was assumed in development).
 - `ε` is dimensionless strain; its sign depends on the bridge configuration and ADC polarity.
 
-A tare removes initial offsets but does not establish the sensitivity of the bridge. Conversion from strain to jaw displacement or gripping force requires independent experimental calibration; local strain is not directly equivalent to jaw displacement.
+A tare removes initial offsets but does not establish the sensitivity of the bridge. Conversion from strain to jaw displacement or gripping force requires independent experimental calibration.
 
 ## 2. Piezoelectric actuation circuit
 
@@ -108,7 +107,7 @@ A tare removes initial offsets but does not establish the sensitivity of the bri
 
 **I²C address:** `0x60` (typical default; confirm with an I²C scan).
 
-\* The MCP4728 was initially powered at 3.3 V, and a 5 V DAC configuration was later evaluated. The final as-built supply must be verified. If the DAC is operated at 5 V, ensure appropriate I²C logic-level translation and pull-up voltages; ESP32-S3 GPIOs must not be exposed to 5 V. Do not assume the XIAO 5 V pin can supply the amplifier or safely accept external power while USB is connected.
+\* The MCP4728 was powered at 5 V. If the DAC is operated at 5 V, ensure appropriate I²C logic-level translation and pull-up voltages; ESP32-S3 GPIOs must not be exposed to 5 V. 
 
 ### MCP4728 and PDu100B interface
 
@@ -145,9 +144,7 @@ For the development DAC reference configuration, the ideal conversion is:
 V_{DAC} = V_{DD}\frac{D}{4096}
 ```
 
-where `D` is the integer DAC code. Actual DAC output, amplifier input offset, output range and clipping must be verified experimentally. The PDu100B has configuration-dependent gain and bias; multiplying the DAC voltage by 27.5 alone is not sufficient to determine its actual output in every mode.
-
-The 75 V value is a project command limit, not a verified hardware protection limit. A software command is not a measurement of the applied voltage.
+where `D` is the integer DAC code. Actual DAC output, amplifier input offset, output range and clipping must be verified experimentally. The PDu100B has configuration-dependent gain and bias; multiplying the DAC voltage by 27.5 alone is not sufficient to determine its actual output in every mode. A software command is not a measurement of the applied voltage.
 
 ## 3. Firmware setup
 
@@ -176,7 +173,6 @@ void loop() {
 }
 ```
 
-This is a minimal initialization example, not the complete project firmware. Confirm the serial baud rate and library versions in the actual sketches.
 
 When the ADC and DAC share a controller, they can use the same compatible I²C bus because their nominal device addresses differ. A TCA9548A was considered during development for separating the buses, with the ADC on channel 0 and DAC on channel 1. Its final use has not been confirmed. If used for different logic voltages, follow the manufacturer's pull-up and translation requirements.
 
